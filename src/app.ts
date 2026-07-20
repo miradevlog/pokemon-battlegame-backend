@@ -1,0 +1,25 @@
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import morgan from "morgan";
+
+import { env } from "./config/env.js";
+import { errorHandler } from "./middleware/error-handler.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { leaderboardRouter } from "./modules/leaderboard/leaderboard.routes.js";
+
+export const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: env.CLIENT_ORIGIN }));
+app.use(express.json());
+app.use(morgan("dev"));
+
+app.get("/api/health", (_request, response) => {
+  response.status(200).json({ status: "ok" });
+});
+
+app.use("/api/auth", authRouter);
+app.use("/api/leaderboard", leaderboardRouter);
+app.use(errorHandler);
+

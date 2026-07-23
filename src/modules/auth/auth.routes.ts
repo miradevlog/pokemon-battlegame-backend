@@ -1,6 +1,9 @@
 import { Router } from "express";
 
+import { login, register } from "./auth.controller.js";
+
 export const authRouter = Router();
 
-// POST /auth/register and POST /auth/login will be implemented in a feature PR.
+authRouter.post("/register", register);
 
+authRouter.post("/login", login);

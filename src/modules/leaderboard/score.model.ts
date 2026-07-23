@@ -22,5 +22,6 @@ const scoreSchema = new Schema<IScore>({
     default: Date.now,
   },
 });
+scoreSchema.index({ score: -1 });
 
 export const Score = model<IScore>("Score", scoreSchema);

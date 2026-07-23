@@ -10,6 +10,13 @@ Express and TypeScript API for authentication, scores, and the leaderboard.
 
 The API health check is available at `GET /api/health`.
 
+Required application routes use the paths from the project specification:
+
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /leaderboard`
+- `POST /leaderboard`
+
 ## Scripts
 
 - `npm run dev` starts the development server with file watching.

@@ -1,6 +1,8 @@
 import { Router } from "express";
+import { createScore, getLeaderboard } from "./leaderboard.controller.js";
+import { requireAuth } from "./require-auth.js";
 
 export const leaderboardRouter = Router();
 
-// GET and POST /leaderboard will be implemented in a feature PR.
-
+leaderboardRouter.get("/", getLeaderboard);
+leaderboardRouter.post("/", requireAuth, createScore);

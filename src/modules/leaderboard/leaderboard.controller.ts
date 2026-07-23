@@ -11,10 +11,7 @@ export const getLeaderboard = async (
   _request: AuthenticatedRequest,
   response: Response,
 ): Promise<void> => {
-  const scores = await Score.find()
-    .sort({ score: -1 })
-    .limit(20)
-    .populate("userId", "email");
+  const scores = await Score.find().sort({ score: -1 }).limit(20);
 
   response.status(200).json({ leaderboard: scores });
 };

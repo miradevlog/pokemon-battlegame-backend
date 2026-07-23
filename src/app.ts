@@ -19,7 +19,7 @@ app.get("/api/health", (_request, response) => {
   response.status(200).json({ status: "ok" });
 });
 
-app.use("/api/auth", authRouter);
-app.use("/api/leaderboard", leaderboardRouter);
+app.use("/auth", authRouter);
+app.use("/leaderboard", leaderboardRouter);
 app.use(errorHandler);
 

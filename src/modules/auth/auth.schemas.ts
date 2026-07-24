@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+const usernameSchema = z
+  .string()
+  .trim()
+  .min(3, {
+    error: "Username must contain at least 3 characters",
+  })
+  .max(20, {
+    error: "Username must contain at most 20 characters",
+  })
+  .regex(/^[a-zA-Z0-9_-]+$/, {
+    error:
+      "Username may only contain letters, numbers, underscores and hyphens",
+  })
+  .toLowerCase();
+
 const emailSchema = z
   .string()
   .trim()
@@ -20,6 +35,7 @@ const passwordSchema = z
   });
 
 export const registerSchema = z.object({
+  username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,
 });

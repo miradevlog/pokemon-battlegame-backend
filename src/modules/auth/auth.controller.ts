@@ -23,13 +23,24 @@ export const register = async (
     return;
   }
 
-  const { email, password } = validation.data;
+  const { username, email, password } = validation.data;
 
-  const existingUser = await User.findOne({ email });
+  const [existingEmail, existingUsername] = await Promise.all([
+    User.exists({ email }),
+    User.exists({ username }),
+  ]);
 
-  if (existingUser) {
+  if (existingEmail) {
     response.status(409).json({
       message: "An account with this email already exists",
+    });
+
+    return;
+  }
+
+  if (existingUsername) {
+    response.status(409).json({
+      message: "This username is already taken",
     });
 
     return;
@@ -38,6 +49,7 @@ export const register = async (
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = await User.create({
+    username,
     email,
     passwordHash,
   });
@@ -46,6 +58,7 @@ export const register = async (
     message: "Registration successful",
     user: {
       id: user._id,
+      username: user.username,
       email: user.email,
     },
   });
@@ -98,6 +111,7 @@ export const login = async (
     token,
     user: {
       id: user._id,
+      username: user.username,
       email: user.email,
     },
   });

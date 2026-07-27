@@ -31,11 +31,44 @@ Required application routes use the paths from the project specification:
 - `src/middleware` contains shared Express middleware.
 - `src/config` contains environment and database configuration.
 
+## Authentication and protected routes
+
+Registration and login are public:
+
+- `POST /auth/register`
+- `POST /auth/login`
+
+A successful login returns a JWT. Protected API requests must send this token in the Authorization header:
+
+```text
+Authorization: Bearer <token>
+```
+
+The shared `requireAuth` middleware validates the token with `verifyAccessToken`. Invalid and expired tokens are rejected with HTTP status `401`.
+
+After successful verification, the authenticated user ID is available as `request.userId`.
+
+New protected routes can use the shared middleware:
+
+```ts
+import { requireAuth } from "../../middleware/require-auth.js";
+```
+
+Services that verify tokens independently must use the same `JWT_SECRET`. Secrets must only be stored in environment variables and must never be committed to Git.
+
 ## Leaderboard API
+
+Both leaderboard endpoints require a valid JWT.
 
 ### GET /leaderboard
 
-Returns the top 20 scores, sorted highest to lowest. Public endpoint, no authentication required. User email is not exposed for privacy; usernames are shown instead.
+Returns the top 20 scores, sorted highest to lowest. User email is not exposed for privacy; usernames are shown instead.
+
+**Headers**
+
+```text
+Authorization: Bearer <token>
+```
 
 **Response 200**
 
@@ -58,22 +91,27 @@ Returns the top 20 scores, sorted highest to lowest. Public endpoint, no authent
 **Example**
 
 ```bash
-curl http://localhost:3000/leaderboard
+curl http://localhost:3000/leaderboard \
+  -H "Authorization: Bearer <token>"
 ```
 
 ### POST /leaderboard
 
-Creates a new score for the authenticated user. Requires a valid JWT in the Authorization header. The userId is taken from the token, not from the request body, so users cannot submit scores for other accounts.
+Creates a new score for the authenticated user. The user ID is taken from the token, not from the request body, so users cannot submit scores for other accounts.
 
 **Headers**
 
+```text
 Authorization: Bearer <token>
 Content-Type: application/json
+```
 
 **Body**
 
 ```json
-{ "score": 100 }
+{
+  "score": 100
+}
 ```
 
 **Response 201**
@@ -99,16 +137,15 @@ curl -X POST http://localhost:3000/leaderboard \
   -d '{"score": 100}'
 ```
 
-### Manual test checklist (all passing as of 2026-07-24)
+## Manual test checklist
 
-- [x] Register a user via `/auth/register` (with username)
-- [x] Log in via `/auth/login` and receive a token
+- [x] Register a user via `POST /auth/register`
+- [x] Log in via `POST /auth/login` and receive a token
+- [x] A request without a token returns `401`
+- [x] A request with an invalid token returns `401`
+- [x] A request with an expired token returns `401`
+- [x] `GET /leaderboard` with a valid token returns `200`
 - [x] `POST /leaderboard` with a valid token creates a score
-- [x] `POST /leaderboard` without a token returns 401
 - [x] `GET /leaderboard` returns scores sorted highest to lowest
 - [x] `GET /leaderboard` does not expose user email
-- [x] `GET /leaderboard` shows username instead of raw userId
-
-### Note on authentication
-
-`POST /leaderboard` currently uses a temporary local JWT verification middleware (`require-auth.ts`) until the shared `verifyAccessToken` helper from the auth module is available. Once that helper exists, `leaderboard.routes.ts` should import it instead.
+- [x] `GET /leaderboard` shows usernames instead of raw user IDs

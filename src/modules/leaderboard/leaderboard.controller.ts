@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Response } from "express";
-import type { AuthenticatedRequest } from "./require-auth.js";
+import type { AuthenticatedRequest } from "../../middleware/require-auth.js";
 import { Score } from "./score.model.js";
 
 const createScoreSchema = z.object({
@@ -12,9 +12,9 @@ export const getLeaderboard = async (
   response: Response,
 ): Promise<void> => {
   const scores = await Score.find()
-  .sort({ score: -1 })
-  .limit(20)
-  .populate("userId", "username");
+    .sort({ score: -1 })
+    .limit(20)
+    .populate("userId", "username");
 
   response.status(200).json({ leaderboard: scores });
 };

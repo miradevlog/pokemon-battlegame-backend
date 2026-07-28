@@ -5,6 +5,9 @@ import { Score } from "./score.model.js";
 
 const createScoreSchema = z.object({
   score: z.number().min(0, { error: "Score must be a positive number" }),
+  roster: z
+    .array(z.string())
+    .min(1, { error: "Roster must contain at least one Pokémon" }),
 });
 
 export const getLeaderboard = async (
@@ -39,6 +42,7 @@ export const createScore = async (
   const newScore = await Score.create({
     userId: request.userId,
     score: validation.data.score,
+    roster: validation.data.roster,
   });
 
   response.status(201).json({

@@ -82,6 +82,7 @@ Authorization: Bearer <token>
         "username": "testplayer"
       },
       "score": 100,
+      "roster": ["charizard", "gengar", "raichu"],
       "date": "2026-07-23T21:49:43.052Z"
     }
   ]
@@ -110,7 +111,8 @@ Content-Type: application/json
 
 ```json
 {
-  "score": 100
+  "score": 100,
+  "roster": ["charizard", "gengar", "raichu"]
 }
 ```
 
@@ -122,6 +124,7 @@ Content-Type: application/json
   "score": {
     "userId": "6a628c346ebbfe5bf3dd13ac",
     "score": 100,
+    "roster": ["charizard", "gengar", "raichu"],
     "_id": "6a628c776ebbfe5bf3dd13ad",
     "date": "2026-07-23T21:49:43.052Z"
   }
@@ -134,7 +137,7 @@ Content-Type: application/json
 curl -X POST http://localhost:3000/leaderboard \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"score": 100}'
+  -d '{"score": 100, "roster": ["charizard", "gengar", "raichu"]}'
 ```
 
 ## Manual test checklist

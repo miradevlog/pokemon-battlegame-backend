@@ -83,6 +83,7 @@ Authorization: Bearer <token>
       },
       "score": 100,
       "roster": ["charizard", "gengar", "raichu"],
+      "runId": "unique-run-identifier-123",
       "date": "2026-07-23T21:49:43.052Z"
     }
   ]
@@ -100,6 +101,8 @@ curl http://localhost:3000/leaderboard \
 
 Creates a new score for the authenticated user. The user ID is taken from the token, not from the request body, so users cannot submit scores for other accounts.
 
+`runId` uniquely identifies a game run and prevents duplicate score submissions. Submitting the same `runId` twice returns `409 Conflict`.
+
 **Headers**
 
 ```text
@@ -112,7 +115,8 @@ Content-Type: application/json
 ```json
 {
   "score": 100,
-  "roster": ["charizard", "gengar", "raichu"]
+  "roster": ["charizard", "gengar", "raichu"],
+  "runId": "unique-run-identifier-123"
 }
 ```
 
@@ -125,9 +129,18 @@ Content-Type: application/json
     "userId": "6a628c346ebbfe5bf3dd13ac",
     "score": 100,
     "roster": ["charizard", "gengar", "raichu"],
+    "runId": "unique-run-identifier-123",
     "_id": "6a628c776ebbfe5bf3dd13ad",
     "date": "2026-07-23T21:49:43.052Z"
   }
+}
+```
+
+**Response 409 (duplicate runId)**
+
+```json
+{
+  "message": "This run has already been submitted"
 }
 ```
 
@@ -137,7 +150,7 @@ Content-Type: application/json
 curl -X POST http://localhost:3000/leaderboard \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"score": 100, "roster": ["charizard", "gengar", "raichu"]}'
+  -d '{"score": 100, "roster": ["charizard", "gengar", "raichu"], "runId": "unique-run-identifier-123"}'
 ```
 
 ## Manual test checklist

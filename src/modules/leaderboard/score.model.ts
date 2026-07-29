@@ -4,6 +4,7 @@ export interface IScore {
   userId: Types.ObjectId;
   score: number;
   roster: string[];
+  runId: string;
   date: Date;
 }
 
@@ -25,6 +26,12 @@ const scoreSchema = new Schema<IScore>({
       validator: (arr: string[]) => arr.length > 0,
       message: "Roster must contain at least one Pokémon",
     },
+  },
+  runId: {
+    type: String,
+    required: [true, "runId is required"],
+    unique: true,
+    sparse: true,
   },
   date: {
     type: Date,

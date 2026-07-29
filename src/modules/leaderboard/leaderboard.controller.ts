@@ -8,6 +8,7 @@ const createScoreSchema = z.object({
   roster: z
     .array(z.string())
     .min(1, { error: "Roster must contain at least one Pokémon" }),
+  runId: z.string().min(1, { error: "runId is required" }),
 });
 
 export const getLeaderboard = async (
@@ -39,14 +40,25 @@ export const createScore = async (
     return;
   }
 
-  const newScore = await Score.create({
-    userId: request.userId,
-    score: validation.data.score,
-    roster: validation.data.roster,
-  });
+  try {
+    const newScore = await Score.create({
+      userId: request.userId,
+      score: validation.data.score,
+      roster: validation.data.roster,
+      runId: validation.data.runId,
+    });
 
-  response.status(201).json({
-    message: "Score submitted successfully",
-    score: newScore,
-  });
+    response.status(201).json({
+      message: "Score submitted successfully",
+      score: newScore,
+    });
+  } catch (error: any) {
+    if (error.code === 11000) {
+      response.status(409).json({
+        message: "This run has already been submitted",
+      });
+      return;
+    }
+    throw error;
+  }
 };
